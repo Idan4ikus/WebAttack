@@ -1,10 +1,17 @@
-import { useEffect, useState } from "react";
-import "./App.css";
+import { useState, useEffect } from "react";
+import { AgGridReact } from "ag-grid-react";
+import { AllCommunityModule, ModuleRegistry } from "ag-grid-community";
+
+import "ag-grid-community/styles/ag-grid.css";
+import "ag-grid-community/styles/ag-theme-quartz.css";
+
+ModuleRegistry.registerModules([AllCommunityModule]);
 
 function App() {
   const [attacks, setAttacks] = useState([]);
 
   useEffect(function () {
+
     async function loadAttacks() {
       const response = await fetch("http://localhost:3000/attacks");
       const data = await response.json();
@@ -17,33 +24,22 @@ function App() {
     loadAttacks();
   }, []);
 
-  const rows = [];
-
-  for (let i = 0; i < attacks.length; i++) {
-    rows.push(
-      <tr key={attacks[i].Id}>
-        <td>{attacks[i].Id}</td>
-        <td>{attacks[i].Name}</td>
-        <td>{attacks[i].Description}</td>
-      </tr>
-    );
-  }
+    const [columns] = useState([
+    { field: "Id", headerName: "ID" },
+    { field: "Name", headerName: "Attack Name" },
+    {field:"Description", headerName:"Description"},
+    {field:"x_mitre_platforms",headerName:"x_mitre_platforms"},
+    {field:"x_mitre_detection",headerName:"x_mitre_detection"},
+    {field:"phase_name",headerName:"phase_name"}
+   ]);
 
   return (
     <div>
-      <h1>Attacks</h1>
+      <h1>AG Grid Test</h1>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Id</th>
-            <th>Name</th>
-            <th>Description</th>
-          </tr>
-        </thead>
-
-        <tbody>{rows}</tbody>
-      </table>
+      <div className="ag-theme-quartz" style={{ height: "80vh", width: "100%" }}>
+        <AgGridReact rowData={attacks} columnDefs={columns} />
+      </div>
     </div>
   );
 }
